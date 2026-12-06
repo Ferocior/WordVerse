@@ -1,4 +1,3 @@
-
 # WORDVERSE
 
 WORDVERSE is a multiplayer Roblox arena fighting game built around words and supernatural abilities.
