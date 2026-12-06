@@ -61,3 +61,8 @@ Initial GitHub repository documentation.
 
 ## Next Task
 Claude 1 establishes the technical architecture and verifies compatibility with the development environment.
+
+## AI 3 — Destruction / Celestial Colosseum (updated 2026-12-06)
+- Existing destruction prototype (voxel grid, materials, service): **Implemented, UNTESTED** (commit c04812d). See `docs/DESTRUCTION_AUDIT.md`.
+- Master map blueprint v1.0: **Proposed**, awaiting approval items A1–A4. See `docs/MAP_BLUEPRINT.md`.
+- Map geometry: **Not Started**. Structure graph module: **Not Started**.

@@ -61,3 +61,6 @@ No gameplay systems have been confirmed as tested.
 - Data persistence
 - Mobile controls
 - 
+
+## AI 3 — Destruction
+No destruction test has been run. `tests/Destruction/DestructionPrototypeTest.server.luau` exists but has never been executed (no Roblox/Luau runtime available to AI 3).
