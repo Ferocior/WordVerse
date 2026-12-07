@@ -20,7 +20,7 @@ Players discover words, turn them into powers, fight other players, destroy the 
 
 Platform: Roblox  
 Language: Luau  
-Current development environment: Android + Studio Lite  
+Current development environment: Roblox Studio on PC (primary) + Studio Lite on Android (secondary)  
 Repository: GitHub
 
 ## Development Priorities
