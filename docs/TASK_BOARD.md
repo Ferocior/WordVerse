@@ -104,3 +104,10 @@ Use:
 - Stage 2 Map and destruction design: Implemented (docs/MAP_BLUEPRINT.md v1.0, A1–A4 approved).
 - Stage 3 Integration prototype: Implemented (code written), UNTESTED. A1–A4 approved 2026-12-06. See docs/STAGE3_PROTOTYPE.md.
 - Stages 4–8: Not Started.
+
+## AI 1 — Status (2026-12-07)
+- Repository audit: Implemented (reported in chat; findings summarized in docs/PROJECT_STATUS.md).
+- Architecture v0.1 (docs/ARCHITECTURE.md): In Progress, awaiting user approval of section 7.
+- Bootstrap (`Main.server.luau`), shared `Net` module, interface stubs: Not Started (blocked on approval).
+- Studio Lite compatibility check: Not Started.
+- Blocking other AIs: AI 2, 4 and 5 should wait for approved interfaces before implementing shared contracts.

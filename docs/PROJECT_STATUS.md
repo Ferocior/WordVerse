@@ -7,8 +7,8 @@ Phase 1 — Playable Prototype
 Roblox
 
 ## Development Environment
-- Android
-- Studio Lite
+- Roblox Studio on PC (primary, environment of record for testing)
+- Studio Lite on Android (secondary; API compatibility unverified)
 - GitHub repository
 
 ## Development Team
@@ -58,9 +58,16 @@ Use these statuses:
 
 ## Latest Changes
 Initial GitHub repository documentation.
+2026-12-07 (AI 1): repository audit and architecture v0.1 proposal. Docs only; no code changed or tested.
 
 ## Next Task
-Claude 1 establishes the technical architecture and verifies compatibility with the development environment.
+User reviews `docs/ARCHITECTURE.md` v0.1 (section 7 decisions). Then run the existing destruction tests in PC Studio and log results in `docs/TESTING_LOG.md`.
+
+## AI 1 — Architecture / Integration (updated 2026-12-07)
+- Repository audit: Done. Only AI 3's destruction code exists (Implemented, UNTESTED); `src/shared` and `src/client` are empty.
+- Architecture v0.1: **Proposed**, not approved, no interfaces confirmed.
+- Bootstrap script, Net module, shared registries: Not Started.
+- Studio Lite compatibility: Not Verified.
 
 ## AI 3 — Destruction / Celestial Colosseum (updated 2026-12-06)
 - Existing destruction prototype (voxel grid, materials, service): **Implemented, UNTESTED** (commit c04812d). See `docs/DESTRUCTION_AUDIT.md`.
