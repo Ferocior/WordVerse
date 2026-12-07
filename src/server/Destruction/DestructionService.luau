@@ -190,14 +190,24 @@ function Arena:_recycle(part: BasePart)
 end
 
 -- Turns an existing voxel Part into capped, short-lived physics debris (or recycles it if over budget).
-function Arena:_toDebris(part: BasePart, dir: Vector3, speed: number)
+-- opts.keepSize: do not shrink the Part. opts.discard: Destroy() instead of pooling when finished
+-- (used for structure components, which carry children and must not enter the voxel Part pool).
+-- Returns true if the Part became debris.
+function Arena:_toDebris(part: BasePart, dir: Vector3, speed: number, opts: { keepSize: boolean?, discard: boolean? }?)
+	opts = opts or {}
 	if #self.debris >= self.maxDebris then
-		self:_recycle(part)
-		return
+		if opts.discard then
+			part:Destroy()
+		else
+			self:_recycle(part)
+		end
+		return false
 	end
 	local vs = self.voxelSize
 	part.Anchored = false
-	part.Size = Vector3.new(vs, vs, vs) * 0.7
+	if not opts.keepSize then
+		part.Size = Vector3.new(vs, vs, vs) * 0.7
+	end
 	pcall(function()
 		part.CollisionGroup = DEBRIS_GROUP
 	end)
@@ -209,8 +219,18 @@ function Arena:_toDebris(part: BasePart, dir: Vector3, speed: number)
 	self.debris[#self.debris + 1] = {
 		part = part,
 		expire = os.clock() + self.debrisLifetime * (0.7 + math.random() * 0.6),
+		discard = opts.discard,
 	}
 	self:_ensureSweeper()
+	return true
+end
+
+function Arena:_retire(d)
+	if d.discard then
+		d.part:Destroy()
+	else
+		self:_recycle(d.part)
+	end
 end
 
 function Arena:_ensureSweeper()
@@ -230,7 +250,7 @@ function Arena:_ensureSweeper()
 			local d = debris[i]
 			if now >= d.expire or d.part.Position.Y < self.origin.Y - 200 then
 				table.remove(debris, i)
-				self:_recycle(d.part)
+				self:_retire(d)
 			end
 		end
 		if #debris == 0 and self.sweeper then
@@ -244,7 +264,8 @@ function Arena:_renderAll()
 	local grid = self.grid
 	local made = 0
 	for idx = 1, grid.count do
-		if grid.mat[idx] ~= 0 and grid:isExposed(idx) then
+		local m = grid.mat[idx]
+		if m ~= 0 and not defs[m].invisible and grid:isExposed(idx) then
 			self:_makePart(idx)
 			made += 1
 			if made % 400 == 0 then
@@ -261,7 +282,8 @@ function Arena:_exposeNeighbors(list: { number })
 		local n = grid:neighbors(idx, out)
 		for k = 1, n do
 			local nb = out[k]
-			if grid.mat[nb] ~= 0 and not self.parts[nb] then
+			local m = grid.mat[nb]
+			if m ~= 0 and not defs[m].invisible and not self.parts[nb] then
 				self:_makePart(nb)
 			end
 		end
@@ -374,6 +396,52 @@ function Arena:_release(comp: { number }, epoch: number)
 	self._collapsedBE:Fire(sum / #comp, #comp)
 end
 
+-- ===== shared debris API (Stage 3; used by StructureGraph / DestructionManager) =====
+
+function Arena:debrisBudget(): number
+	return math.max(0, self.maxDebris - #self.debris)
+end
+
+-- Turns a foreign Part (structure component) into budgeted debris; it is Destroyed when it expires
+-- or immediately if over budget. Returns true if accepted.
+function Arena:spawnDebris(part: BasePart, dir: Vector3, speed: number, keepSize: boolean?)
+	return self:_toDebris(part, dir, speed, { keepSize = keepSize, discard = true })
+end
+
+-- Small pooled fragments at worldPos (stops when the debris budget is exhausted). Returns count made.
+function Arena:spawnFragments(worldPos: Vector3, matId: number, count: number, size: number, dir: Vector3?)
+	local def = defs[matId]
+	local made = 0
+	for _ = 1, count do
+		if self:debrisBudget() <= 0 then
+			break
+		end
+		local part = table.remove(self.pool)
+		if not part then
+			part = Instance.new("Part")
+			part.TopSurface = Enum.SurfaceType.Smooth
+			part.BottomSurface = Enum.SurfaceType.Smooth
+			part.CanTouch = false
+		end
+		part.Anchored = true
+		part.CanCollide = true
+		part.CanQuery = false
+		part.Size = Vector3.new(size, size, size)
+		local jitter = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * size * 2
+		part.CFrame = CFrame.new(worldPos + jitter)
+			* CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6)
+		part.Color = def.color
+		part.Material = Enum.Material[def.robloxMaterial]
+		part.Transparency = def.transparency
+		part.Parent = self.folder
+		local d = dir or Vector3.new(math.random() - 0.5, 0.5, math.random() - 0.5).Unit
+		if self:_toDebris(part, d, 1, { keepSize = true }) then
+			made += 1
+		end
+	end
+	return made
+end
+
 -- ===== lifecycle =====
 
 -- Restores the authored snapshot. Yields (spreads part creation over frames).
@@ -384,7 +452,7 @@ function Arena:reset()
 	self.resetting = true
 	self.epoch += 1
 	for _, d in self.debris do
-		self:_recycle(d.part)
+		self:_retire(d)
 	end
 	table.clear(self.debris)
 	for _, p in self.parts do

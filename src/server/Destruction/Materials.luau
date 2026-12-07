@@ -17,6 +17,13 @@ Materials.Id = {
 	Crystal = 4,
 	Arcane = 5,
 	Bedrock = 6,
+	-- Added in Stage 3 (Celestial Colosseum):
+	Footing = 7, -- invisible anchor layer (no Part is ever rendered)
+	Marble = 8,
+	MarbleBlue = 9, -- Marble durability, different colour (floor patterns)
+	MarbleDeep = 10,
+	MarbleGold = 11,
+	MarbleCyan = 12,
 }
 
 -- maxHp is per voxel. Values are INITIAL TUNING GUESSES, not tested balance.
@@ -86,6 +93,41 @@ local defs = {
 		indestructible = true,
 	},
 }
+
+-- Stage 3 additions (existing materials above are unchanged). INITIAL TUNING GUESSES.
+defs[7] = {
+	name = "Footing",
+	maxHp = math.huge,
+	color = Color3.fromRGB(11, 30, 63),
+	robloxMaterial = "Concrete",
+	transparency = 0,
+	multipliers = {},
+	defaultMultiplier = 0,
+	debrisChance = 0,
+	anchor = true,
+	indestructible = true,
+	invisible = true, -- DestructionService never creates Parts for this material
+}
+defs[8] = {
+	name = "Marble",
+	maxHp = 80,
+	color = Color3.fromRGB(243, 244, 246),
+	robloxMaterial = "Marble",
+	transparency = 0,
+	multipliers = { Fire = 0.3 },
+	defaultMultiplier = 1,
+	debrisChance = 0.6,
+}
+local function marbleVariant(id: number, name: string, color: Color3)
+	local copy = table.clone(defs[8])
+	copy.name = name
+	copy.color = color
+	defs[id] = copy
+end
+marbleVariant(9, "MarbleBlue", Color3.fromRGB(30, 58, 138))
+marbleVariant(10, "MarbleDeep", Color3.fromRGB(11, 30, 63))
+marbleVariant(11, "MarbleGold", Color3.fromRGB(251, 191, 36))
+marbleVariant(12, "MarbleCyan", Color3.fromRGB(34, 211, 238))
 
 Materials.Defs = defs
 

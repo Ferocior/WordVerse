@@ -108,4 +108,4 @@ Update this document when architecture decisions are finalized.
 
 ## DestructionService — AI 3 notes (PROPOSED, not confirmed by AI 1)
 - Existing (untested): `src/server/Destruction/{Materials,VoxelGrid,DestructionService}.luau`; API `DestructionService.new(config)`, `arena:explode(pos, radius, power, damageType, source)`, `arena:reset()`, events `Exploded`, `Collapsed`. Server-only; callers (AI 2) must authorize.
-- Proposed additions (awaiting approval): `StructureGraph` (component-based architecture destruction), `DestructionManager` (shared debris budget, protection spheres, `resetAll`). See `docs/MAP_BLUEPRINT.md` section 4.
+- Approved hybrid (2026-12-06), implemented as untested prototype: `StructureGraph` (component-based architecture), `FloorZone` (4-stud craterable annulus), `DestructionManager` (single entry `explode`, protection spheres, `reset`). Debris budget shared via the floor arena. See `docs/MAP_BLUEPRINT.md` s4 and `docs/STAGE3_PROTOTYPE.md`.

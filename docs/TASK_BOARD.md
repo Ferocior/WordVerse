@@ -101,6 +101,6 @@ Use:
 
 ## AI 3 — Status (2026-12-06)
 - Stage 1 Existing code audit: Implemented (docs/DESTRUCTION_AUDIT.md).
-- Stage 2 Map and destruction design: In Progress (docs/MAP_BLUEPRINT.md v1.0, awaiting A1–A4).
-- Stage 3 Integration prototype: Not Started (blocked on A1–A4).
+- Stage 2 Map and destruction design: Implemented (docs/MAP_BLUEPRINT.md v1.0, A1–A4 approved).
+- Stage 3 Integration prototype: Implemented (code written), UNTESTED. A1–A4 approved 2026-12-06. See docs/STAGE3_PROTOTYPE.md.
 - Stages 4–8: Not Started.
