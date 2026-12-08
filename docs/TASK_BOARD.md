@@ -3,6 +3,12 @@
 ## Current Phase
 Phase 1 — Playable Prototype
 
+## Decisions awaiting the user (block downstream work)
+- **A1–A4** Repo→Studio mapping, sync method (manual vs Rojo), service lifecycle, interface contracts (ARCHITECTURE §12). Nothing is "Confirmed" until approved.
+- **D1** What a word selection grants (match-only slot / permanent Lexicon only / both). Default in ARCHITECTURE §12. Blocks AI 4 schema and AI 5 selection UI.
+- **D2** Match instancing (single place now, reserved servers in Phase 3).
+- Confirm whether AI 2/4/5 hold work not yet in GitHub.
+
 ## AI 1 — Lead Developer and Architect
 
 Responsibilities:
@@ -15,6 +21,7 @@ Responsibilities:
 
 Initial task:
 Establish the architecture before the other developers begin major implementation.
+Progress (2026-12-07): audit done (`docs/AUDIT.md`); architecture v1.1 proposed (`docs/ARCHITECTURE.md`); bootstrap/shared modules Not Started.
 
 ## AI 2 — Combat Engineer
 
@@ -30,6 +37,15 @@ Responsibilities:
 Initial task:
 Prepare the combat system design and identify dependencies. Wait for architecture approval before implementing shared interfaces.
 
+Integration requirements (from ARCHITECTURE v1.1, proposed):
+- Implement `CombatService`, `AbilityService`, `LoadoutService` as `Init(services)/Start()` services; all Remotes via `Net.bind` (§7). `CombatService:ApplyDamage(target, amount, source, damageType)` is the only path that reduces health; `AbilityService:Activate(player, kind, aimData)`; cooldowns keyed per player per ability.
+- Own `PowerRegistry`/`AbilityConfig` (`PowerKit`, `AbilityDef`); link to AI 4's `PowerMeta` by `powerId` only.
+- Call **only** `DestructionManager:explode` (never `DestructionService`), after full ability validation; take radius/power/type from `AbilityDef.destruction`; apply player damage yourself.
+- Declare eliminations (`Events.PlayerEliminated`) and damage (`DamageDealt`); never let clients decide either. Switching must not reset cooldowns or grant invulnerability (GAME_DESIGN §5).
+- Honor spawn protection from MatchService; reject combat outside `InProgress`.
+- Singularity v1 uses `"Gravity"` damage only until AI 3 provides a pull API; state which hooks you need from destruction (falling-structure damage? debris pull?).
+Next: commit a design + interface stub (module names, signatures matching ARCHITECTURE §4.2–4.3), then Hellfire/Ice Age/Singularity kits as data. Status: Not Started.
+
 ## AI 3 — Destruction Engineer
 
 Responsibilities:
@@ -43,6 +59,14 @@ Responsibilities:
 
 Initial task:
 Investigate and prototype the feasibility of voxel destruction in the actual Roblox environment.
+
+Integration requirements:
+- Keep `src/server/Destruction/**` sibling-require layout; `DestructionManager` is the public API (ARCHITECTURE §4.3).
+- Add (additive) manager-level signals `Exploded(pos, radius, result, source)` and `Collapsed(centerPos, count)`; propose `detachSphere` for Singularity.
+- Update `docs/DESTRUCTION.md` (stale §2/§3 → point to ARCHITECTURE §4.3; list Stage 3 files); update test scripts' hard-coded paths to the approved mapping (`ServerScriptService/Server/Destruction`) or document temporary placement.
+- Run both test scripts in Studio; paste Output into TESTING_LOG; record measured part counts/ms; re-run the old test (Stage 3 modified `DestructionService`).
+- Provide spawn pad convention (attribute `SpawnPad=true`) and arena folder layout per MAP_BLUEPRINT §6 for AI 5.
+Statuses: see "AI 3 — Status" below.
 
 ## AI 4 — Word and Progression Engineer
 
@@ -58,6 +82,13 @@ Responsibilities:
 Initial task:
 Design the word registry and discovery system.
 
+Integration requirements:
+- Implement `WordRegistry.resolve/getPowerMeta` (pure, shared), `WordService.submitSelection`, `LexiconService`, `ProgressionService`, `DataService` per ARCHITECTURE §4.2/§4.4; own `WordRegistry` (`WordEntry`, `PowerMeta`). Stable IDs `lower_snake_case`; profile has `schemaVersion`. Normalize case/whitespace; reject > `MaxWordLength`; suggest similar words.
+- Progression subscribes to `Events` (`DamageDealt`, `AbilityResolved`, `PlayerEliminated`); AI 2 does not call you. Anti-spam rules live in your code. Rarity/mastery never alter competitive numbers.
+- Profile schema is versioned; in-memory first, DataStore in Phase 3 (verify availability on Studio Lite).
+- Blocked on D1 for what `submitSelection` grants; build `resolve` and the registry first (no dependency).
+Next: commit design + interface stub; word registry for the three initial powers incl. aliases from GAME_DESIGN §4. Status: Not Started.
+
 ## AI 5 — UI and Game Systems Engineer
 
 Responsibilities:
@@ -71,6 +102,24 @@ Responsibilities:
 
 Initial task:
 Design the mobile interface and identify required server interfaces.
+
+Integration requirements:
+- `MatchService` owns the state machine and respawn (ARCHITECTURE §4.5): `Intermission → Starting → InProgress → Ending → Resetting`; on reset call `DestructionManager:reset()` (yields) then fire `MatchReset`.
+- `ScoringService` is the sole writer of scores; validates `PlayerEliminated` (anti-farming, assists, environmental kills).
+- Schedule word-selection prompts (`Words_Prompt`) every `GameConfig.SelectionInterval`; AI 4 resolves submissions.
+- Client: render only; send intent via the Remotes in §7; mobile-first controls; cooldown display from server end-timestamps.
+- Spawns use pads with attribute `SpawnPad=true` (AI 3 map). Assume one match per server (D2).
+Next: commit design + interface stub; mobile UI layout. Status: Not Started.
+
+## Requests (cross-owner)
+| # | From → To | Request | Status |
+|---|---|---|---|
+| R1 | AI 1 → AI 3 | Manager-level `Exploded`/`Collapsed` signals; doc updates | Open |
+| R2 | AI 1 → AI 2 | Confirm needed destruction hooks (collapse damage, Singularity pull) | Open |
+| R3 | AI 1 → User | Decide A1–A4, D1, D2; confirm unpushed AI 2/4/5 work | Open |
+
+## Integration edits to another owner's files
+None.
 
 ## Integration Rules
 
@@ -106,8 +155,8 @@ Use:
 - Stages 4–8: Not Started.
 
 ## AI 1 — Status (2026-12-07)
-- Repository audit: Implemented (reported in chat; findings summarized in docs/PROJECT_STATUS.md).
-- Architecture v0.1 (docs/ARCHITECTURE.md): In Progress, awaiting user approval of section 7.
-- Bootstrap (`Main.server.luau`), shared `Net` module, interface stubs: Not Started (blocked on approval).
-- Studio Lite compatibility check: Not Started.
-- Blocking other AIs: AI 2, 4 and 5 should wait for approved interfaces before implementing shared contracts.
+- Repository audit: Implemented (`docs/AUDIT.md`).
+- Architecture v1.1 (merged v0.1 + audit): Proposed, awaiting user approval of §12.
+- Bootstrap (`Main.server.luau`), shared `Net`/`Types`/`GameConfig`, `Events`: Not Started (blocked on approval).
+- Studio Lite compatibility check: Not Started (PC Studio is primary).
+- Blocking other AIs: AI 2, 4, 5 may commit designs/stubs against ARCHITECTURE §4 but must not treat any interface as Confirmed yet.

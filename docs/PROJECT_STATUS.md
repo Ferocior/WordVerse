@@ -19,10 +19,25 @@ Roblox
 - AI 5: UI and Game Systems Engineer
 
 ## Completed
-No systems confirmed as implemented and tested.
+No systems confirmed as implemented and tested. Nothing is Verified in Studio.
+Headless only (Luau CLI, not Roblox): `Materials` + `VoxelGrid` pure-logic checks pass 19/19; static analysis of all 13 `.luau` files shows no syntax errors (TESTING_LOG T-001, T-002).
 
 ## Currently Developing
-Initial technical architecture and feasibility checks.
+- AI 1: architecture v1.1 proposed (awaiting approval of A1–A4, D1, D2); then Stage 5 integration prototype.
+- AI 3: awaiting a PC Studio run of the destruction prototypes; map geometry next.
+- AI 2/4/5: commit design + interface stubs conforming to ARCHITECTURE §4 (see TASK_BOARD).
+
+## System Status (verified against repo code, 2026-12-07)
+| System | Owner | Status |
+|---|---|---|
+| Architecture, interfaces, ownership, standards | AI 1 | **Proposed** (docs); no interface Confirmed |
+| Shared `Types/GameConfig/Net`, `Events`, `Main` | AI 1 | Not Started |
+| Destruction code (Materials, VoxelGrid, DestructionService, StructureGraph, FloorZone, DestructionManager) | AI 3 | Implemented, UNTESTED in Roblox |
+| Celestial Colosseum geometry | AI 3 | Not Started (design approved) |
+| Combat / abilities / cooldowns / switching / 3 powers | AI 2 | Not Started (no code in repo) |
+| Words / Lexicon / mastery / persistence | AI 4 | Not Started (no code in repo) |
+| UI / match / respawn / scoring / matchmaking | AI 5 | Not Started (no code in repo) |
+If AI 2/4/5 hold unpushed work, it is invisible to AI 1 and counts as nonexistent until committed.
 
 ## Pending
 - Basic arena
@@ -41,9 +56,12 @@ Initial technical architecture and feasibility checks.
 - Data persistence
 
 ## Known Limitations
-- Development is currently on Android.
-- Studio Lite may not support every feature of full Roblox Studio.
-- Advanced integration and testing may eventually require a computer.
+- Development is now on Roblox Studio on PC (primary) plus Studio Lite on Android (secondary).
+- Studio Lite may not support every feature of full Roblox Studio (collision groups, `SetNetworkOwner`, DataStore, `UnreliableRemoteEvent` unverified).
+- No sync tooling (Rojo) decided; scripts are copied into Studio by hand.
+- `DestructionManager:explode` does not authorize callers; safe only once AI 2's AbilityService gates it.
+- Open design decisions: D1 (what a word selection grants), D2 (match instancing) — ARCHITECTURE §12.
+- AI 2/4/5 work outside the repo is not visible to AI 1.
 - Voxel destruction and multiplayer performance are major technical risks.
 
 ## Development Rules
@@ -53,19 +71,22 @@ Use these statuses:
 - Not Started
 - In Progress
 - Implemented
-- Tested
+- Integrated (wired to its neighbours)
+- Tested (real run, evidence in TESTING_LOG)
+- Verified in Studio (run in Studio PC or Lite, stated)
 - Blocked
 
 ## Latest Changes
 Initial GitHub repository documentation.
 2026-12-07 (AI 1): repository audit and architecture v0.1 proposal. Docs only; no code changed or tested.
+2026-12-07 (AI 1): `docs/AUDIT.md`; architecture v1.1 merging v0.1 with the audit (reconciliation table in ARCHITECTURE §14); rules/ownership extended; TASK_BOARD and TESTING_LOG updated. Docs only; no source code changed or tested.
 
 ## Next Task
-User reviews `docs/ARCHITECTURE.md` v0.1 (section 7 decisions). Then run the existing destruction tests in PC Studio and log results in `docs/TESTING_LOG.md`.
+User reviews `docs/ARCHITECTURE.md` v1.1 (§12: A1–A4, D1, D2). Then run the existing destruction tests in PC Studio and log results in `docs/TESTING_LOG.md`.
 
 ## AI 1 — Architecture / Integration (updated 2026-12-07)
 - Repository audit: Done. Only AI 3's destruction code exists (Implemented, UNTESTED); `src/shared` and `src/client` are empty.
-- Architecture v0.1: **Proposed**, not approved, no interfaces confirmed.
+- Architecture v1.1 (merged v0.1 + audit): **Proposed**, not approved, no interfaces confirmed. Full audit in `docs/AUDIT.md`.
 - Bootstrap script, Net module, shared registries: Not Started.
 - Studio Lite compatibility: Not Verified.
 
