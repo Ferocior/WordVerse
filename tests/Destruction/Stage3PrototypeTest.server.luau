@@ -22,6 +22,8 @@
 
 local ServerScriptService = game:GetService("ServerScriptService")
 local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 
 local Destruction = ServerScriptService:WaitForChild("Destruction")
 local Materials = require(Destruction:WaitForChild("Materials"))
@@ -30,7 +32,7 @@ local FloorZone = require(Destruction:WaitForChild("FloorZone"))
 local DestructionManager = require(Destruction:WaitForChild("DestructionManager"))
 local P = require(ServerScriptService:WaitForChild("PrototypeStructures"))
 
-local DEMO = true
+local DEMO = false -- true = automatic explosion loop (for watching replication on 2+ clients)
 local FLOOR_SECTOR = nil -- e.g. {0, 90} to build one quadrant only
 local Id = Materials.Id
 
@@ -267,6 +269,43 @@ end
 
 print(`[Stage3] DONE  passed={passed} failed={failed}`)
 _G.WVStage3 = { manager = manager, floor = floor }
+
+-- ===== TEST-ONLY manual blasts (Stage3TestClient). NOT the production path: real abilities go through AI 2 =====
+do
+	local remote = Instance.new("RemoteEvent")
+	remote.Name = "WV_TestBlast"
+	remote.Parent = ReplicatedStorage
+	local last, busy = {}, false
+	remote.OnServerEvent:Connect(function(player, kind, pos)
+		if type(kind) ~= "string" or typeof(pos) ~= "Vector3" or pos.X ~= pos.X or pos.Y ~= pos.Y or pos.Z ~= pos.Z then
+			return
+		end
+		local now = os.clock()
+		if now - (last[player] or 0) < 0.25 then
+			return
+		end
+		last[player] = now
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if not root or (root.Position - pos).Magnitude > 500 then
+			return
+		end
+		if kind == "reset" then
+			if not busy then
+				busy = true
+				manager:reset()
+				busy = false
+			end
+		elseif kind == "small" then
+			manager:explode(pos, 8, 150, "Blast", player)
+		elseif kind == "big" then
+			manager:explode(pos, 20, 400, "Blast", player)
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(pl)
+		last[pl] = nil
+	end)
+	print("[Stage3] manual blasts ready: left click = small, right click = big, R = reset")
+end
 
 -- ===== multiplayer demo (observe on 2+ clients; replication is NOT asserted by this script) =====
 if DEMO then
