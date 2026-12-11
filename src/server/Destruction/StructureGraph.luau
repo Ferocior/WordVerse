@@ -163,6 +163,25 @@ function StructureGraph:_solve(): { string }
 	return fell
 end
 
+-- Chunks per axis scale with component size (~6 studs each), total capped so big blocks break into
+-- a handful of large pieces instead of dust. Small components skip chunking (fragments only).
+local MAX_CHUNKS = 12
+local function chunkDims(size: Vector3): (number, number, number)
+	local dx = math.clamp(math.round(size.X / 6), 1, 3)
+	local dy = math.clamp(math.round(size.Y / 6), 1, 3)
+	local dz = math.clamp(math.round(size.Z / 6), 1, 3)
+	while dx * dy * dz > MAX_CHUNKS do
+		if dx >= dy and dx >= dz then
+			dx -= 1
+		elseif dy >= dz then
+			dy -= 1
+		else
+			dz -= 1
+		end
+	end
+	return dx, dy, dz
+end
+
 function StructureGraph:_breakVisual(node)
 	local model = node.live
 	if not model then
@@ -172,8 +191,33 @@ function StructureGraph:_breakVisual(node)
 	local primary = model.PrimaryPart
 	if primary then
 		local s = primary.Size
+		local center = primary.Position
+		local dx, dy, dz = chunkDims(s)
+		if dx * dy * dz > 1 then
+			local cs = Vector3.new(s.X / dx, s.Y / dy, s.Z / dz)
+			local origin = primary.CFrame
+			for ix = 1, dx do
+				for iy = 1, dy do
+					for iz = 1, dz do
+						if self.arena:debrisBudget() <= 0 then
+							break
+						end
+						local chunk = primary:Clone()
+						chunk:ClearAllChildren()
+						chunk.Shape = Enum.PartType.Block
+						chunk.Size = cs
+						chunk.CFrame = origin * CFrame.new((ix - 0.5) * cs.X - s.X / 2, (iy - 0.5) * cs.Y - s.Y / 2, (iz - 0.5) * cs.Z - s.Z / 2)
+						chunk.Anchored = true
+						chunk.Parent = self.folder
+						local dir = chunk.Position - center
+						dir = if dir.Magnitude > 0.01 then dir.Unit else Vector3.yAxis
+						self.arena:spawnDebris(chunk, dir, 0.6, true) -- destroyed if over budget
+					end
+				end
+			end
+		end
 		local size = math.clamp(math.min(s.X, s.Y, s.Z) / 3, 0.6, 2.5)
-		self.arena:spawnFragments(primary.Position, node.material, node.fragments, size)
+		self.arena:spawnFragments(center, node.material, node.fragments, size)
 	end
 	model:Destroy()
 end
