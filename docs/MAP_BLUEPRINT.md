@@ -10,6 +10,7 @@ Sources: user decisions of 2026-12-06 (authoritative), blueprint image (appearan
 3. Floor: protected centre r 0–20; **destructible combat floor r 20–85**; protected transition r 85–100. Centre must stay intact.
 4. v4 is reference only; the map is built from scratch.
 5. No maximum map size. Overall scale is chosen here for composition/gameplay/performance (section 3).
+6. **Override 2026-12-11 (user): everything in the playable arena is destructible EXCEPT THE GROUND**, so players never fall into the void and die in a loop. This supersedes the earlier "decorative / non-destructible" list: fountains, lamp posts, crystals, banners, trees, wall segments, waterfalls (tied to their spout: removed when the spout breaks), ornaments etc. become breakable StructureGraph components. Indestructible: the walkway, steps, centrepiece base discs, spawn pads, the floor zone's Footing layer + pit disc (craters are one tile layer deep, never through to the void), the invisible boundary + roof. Distant scenery (floating islands, mountains, clouds) is out of reach and stays non-destructible. Known consequence: bridges and elevated platforms can collapse under players (environmental elimination).
 
 ## 1. Coordinate system and formulas
 

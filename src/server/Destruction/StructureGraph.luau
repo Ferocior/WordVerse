@@ -92,6 +92,7 @@ function StructureGraph:addComponent(spec: Spec)
 		maxReach = spec.maxReach or math.huge,
 		fragments = spec.fragments or 4,
 		alive = true,
+		bound = spec.model.PrimaryPart.Size.Magnitude / 2, -- bounding-sphere radius for cheap blast culling
 		live = spec.model,
 		template = template,
 	}
@@ -314,7 +315,9 @@ function StructureGraph:explode(worldPos: Vector3, radius: number, power: number
 	for id, n in self.nodes do
 		if n.alive and n.live then
 			local primary = n.live.PrimaryPart
-			if not (isProtected and isProtected(primary.Position)) then
+			-- cheap cull first: with hundreds of components most are nowhere near the blast
+			if (primary.Position - worldPos).Magnitude <= radius + n.bound
+				and not (isProtected and isProtected(primary.Position)) then
 				local def = defs[n.material]
 				if not def.indestructible then
 					local lp = primary.CFrame:PointToObjectSpace(worldPos)
