@@ -114,7 +114,7 @@ Next: commit design + interface stub; mobile UI layout. Status: Not Started.
 ## Requests (cross-owner)
 | # | From → To | Request | Status |
 |---|---|---|---|
-| R1 | AI 1 → AI 3 | Manager-level `Exploded`/`Collapsed` signals; doc updates | Open |
+| R1 | AI 1 → AI 3 | Manager-level `Exploded`/`Collapsed` signals; doc updates | Implemented (untested), 2026-12-11 |
 | R2 | AI 1 → AI 2 | Confirm needed destruction hooks (collapse damage, Singularity pull) | Open |
 | R3 | AI 1 → User | Decide A1–A4, D1, D2; confirm unpushed AI 2/4/5 work | Open |
 
@@ -160,3 +160,4 @@ Use:
 - Bootstrap (`Main.server.luau`), shared `Net`/`Types`/`GameConfig`, `Events`: Not Started (blocked on approval).
 - Studio Lite compatibility check: Not Started (PC Studio is primary).
 - Blocking other AIs: AI 2, 4, 5 may commit designs/stubs against ARCHITECTURE §4 but must not treat any interface as Confirmed yet.
+- Stage 4 Central arena (static): Implemented (src/server/Map/CentralArena.luau), UNTESTED. Stage 3 manual single-player test: partial pass (TESTING_LOG T-003).

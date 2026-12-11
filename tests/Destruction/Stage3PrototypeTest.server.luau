@@ -53,13 +53,6 @@ local function setOf(list)
 	end
 	return s
 end
-local function count(t)
-	local n = 0
-	for _ in t do
-		n += 1
-	end
-	return n
-end
 local function timed(fn, ...)
 	local t0 = os.clock()
 	local a, b = fn(...)
@@ -75,7 +68,18 @@ local root = Instance.new("Folder")
 root.Name = "WV_Stage3"
 root.Parent = workspace
 
-P.buildStatic(root)
+-- Stage 4: real central arena if ServerScriptService.Map.CentralArena is installed, else Stage 3 placeholder ground
+local arenaInfo
+do
+	local mapFolder = ServerScriptService:FindFirstChild("Map")
+	local mod = mapFolder and mapFolder:FindFirstChild("CentralArena")
+	if mod then
+		arenaInfo = require(mod).build(root, { lighting = true })
+		print(`MEASURED CentralArena static Parts: {arenaInfo.partCount}`)
+	else
+		P.buildStatic(root)
+	end
+end
 
 local tBuild = os.clock()
 local floor, info = FloorZone.create({ parent = root, voxelSize = 4, innerR = 20, outerR = 85, topY = 1.4, sectorDeg = FLOOR_SECTOR })
@@ -99,6 +103,15 @@ for _, g in { gPillar, gStatue, gBridge, gSamples } do
 	manager:addGraph(g)
 end
 
+local function addPadSpheres()
+	if arenaInfo then
+		for _, pad in arenaInfo.pads do
+			manager:addProtectedSphere(pad.Position, pad:GetAttribute("ProtectionRadius") or 14)
+		end
+	end
+end
+addPadSpheres()
+
 local initialStats = manager:getStats()
 local function resetGraphs()
 	for _, g in { gPillar, gStatue, gBridge, gSamples } do
@@ -109,6 +122,13 @@ end
 -- ===== initial state =====
 check("G0 all graphs stable at build", #gPillar:finalize() == 0 and #gStatue:finalize() == 0
 	and #gBridge:finalize() == 0 and #gSamples:finalize() == 0)
+if arenaInfo then
+	check("C1 12 spawn pads, tagged and protected", #arenaInfo.pads == 12 and arenaInfo.pads[1]:GetAttribute("SpawnPad") == true
+		and arenaInfo.pads[1]:GetAttribute("ProtectionRadius") == 14)
+	local r0 = Vector3.new(arenaInfo.pads[1].Position.X, 0, arenaInfo.pads[1].Position.Z).Magnitude
+	check("C2 pads sit at r=125, outside the destructible floor", math.abs(r0 - 125) < 0.01, r0)
+	check("C3 centrepiece ground has no destructible cells", floor:getMaterialAt(Vector3.new(0, 0, 0)) == 0)
+end
 check("F1 only tile cells render (Footing is invisible)", info.parts == info.tileCells, `{info.parts}/{info.tileCells}`)
 check("F2 protected centre has no destructible cells", floor:getMaterialAt(Vector3.new(10, 0, 10)) == 0)
 check("F2 combat floor has cells", floor:getMaterialAt(Vector3.new(45, 0, 25)) ~= 0)
@@ -161,6 +181,7 @@ do
 	local rp = manager:explode(pillarPos + Vector3.new(0, 6.5, 0), 5, 300, "Blast")
 	check("P4 protection sphere blocks structure damage", rp.destroyed == 0 and pil:aliveCount() == 6)
 	manager:clearProtectedSpheres()
+	addPadSpheres()
 end
 
 -- ===== statue =====

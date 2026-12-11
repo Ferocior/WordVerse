@@ -69,6 +69,9 @@ function StructureGraph.new(config)
 	self._be = Instance.new("BindableEvent")
 	-- ComponentDestroyed(id: string, reason: "damage" | "support")
 	self.ComponentDestroyed = self._be.Event
+	self._collapsedBE = Instance.new("BindableEvent")
+	-- Collapsed(centerPos: Vector3, count: number) — fired when unsupported components are released
+	self.Collapsed = self._collapsedBE.Event
 	return self
 end
 
@@ -256,8 +259,19 @@ function StructureGraph:_resolve(destroyedIds: { string })
 			if epoch ~= self.epoch then
 				return -- reset in the meantime
 			end
+			local sum, n = Vector3.zero, 0
+			for _, id in fell do
+				local m = self.nodes[id].live
+				if m and m.PrimaryPart then
+					sum += m.PrimaryPart.Position
+					n += 1
+				end
+			end
 			for _, id in fell do
 				self:_dropVisual(self.nodes[id])
+			end
+			if n > 0 then
+				self._collapsedBE:Fire(sum / n, #fell)
 			end
 		end)
 		for _, id in fell do
@@ -378,6 +392,7 @@ function StructureGraph:destroy()
 	end
 	self.nodes = {}
 	self._be:Destroy()
+	self._collapsedBE:Destroy()
 end
 
 return StructureGraph

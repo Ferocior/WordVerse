@@ -26,11 +26,24 @@ function DestructionManager.new(config)
 	self.floor = config.floor
 	self.graphs = {}
 	self.spheres = {}
+	self._conns = {}
+	self._explodedBE = Instance.new("BindableEvent")
+	self._collapsedBE = Instance.new("BindableEvent")
+	-- Exploded(worldPos, radiusStuds, result: {floorCells, destroyed, fell}, source)
+	self.Exploded = self._explodedBE.Event
+	-- Collapsed(centerPos, count) — forwarded from the floor arena and every StructureGraph
+	self.Collapsed = self._collapsedBE.Event
+	self._conns[#self._conns + 1] = self.floor.Collapsed:Connect(function(pos, count)
+		self._collapsedBE:Fire(pos, count)
+	end)
 	return self
 end
 
 function Manager:addGraph(graph)
 	self.graphs[#self.graphs + 1] = graph
+	self._conns[#self._conns + 1] = graph.Collapsed:Connect(function(pos, count)
+		self._collapsedBE:Fire(pos, count)
+	end)
 end
 
 function Manager:addProtectedSphere(center: Vector3, radius: number)
@@ -75,6 +88,7 @@ function Manager:explode(worldPos: Vector3, radiusStuds: number, power: number, 
 		result.destroyed += #d
 		result.fell += #f
 	end
+	self._explodedBE:Fire(worldPos, radiusStuds, result, source)
 	return result
 end
 
@@ -96,6 +110,12 @@ function Manager:getStats()
 end
 
 function Manager:destroy()
+	for _, c in self._conns do
+		c:Disconnect()
+	end
+	self._conns = {}
+	self._explodedBE:Destroy()
+	self._collapsedBE:Destroy()
 	for _, g in self.graphs do
 		g:destroy()
 	end

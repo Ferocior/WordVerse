@@ -20,22 +20,8 @@ Core idea: **the grid is the truth, Parts are a view.** Only *exposed* voxels ha
 - `src/server/Destruction/DestructionService.luau` — rendering, explosions, collapse, debris cap + pool, reset, events.
 - `tests/Destruction/DestructionPrototypeTest.server.luau` — unit + integration checks (setup in file header).
 
-## 3. Proposed interface (needs AI 1 approval; AI 2 consumer)
-
-```lua
-local arena = DestructionService.new({ origin, voxelSize, size, maxDebris, debrisLifetime, ... })
-arena:fillBox(minCell, maxCell, Materials.Id.X); arena:protectBox(minCell, maxCell)
-arena:build()
-arena:explode(worldPos, radiusStuds, power, damageType, sourcePlayer) -- returns destroyedCount | nil
-arena:getMaterialAt(worldPos); arena:getStats()
-arena.Exploded:Connect(function(pos, radius, destroyedCount, source) end)
-arena.Collapsed:Connect(function(centerPos, cellCount) end)
-arena:reset()   -- yields; for match end / fresh arena
-arena:destroy()
-```
-- One arena per match instance (matches AI 1's "fresh arena instance" design). MatchService (AI 5) owns when to call `reset()`/`destroy()`.
-- `explode` clamps radius/power and rejects NaN, but **does not authorize** the caller — AI 2's ability code must validate cooldowns, range and ownership first. Never expose it to a client Remote directly.
-- Damage types: `Blast, Fire, Ice, Gravity, Arcane, Physical`. Suggested mapping: Hellfire→Fire/Blast, Ice Age→Ice, Singularity→Gravity.
+## 3. Interface (superseded — see ARCHITECTURE.md §4.3)
+Gameplay code uses **`DestructionManager` only** (`explode`, `addProtectedSphere`, `reset`, `getStats`, signals `Exploded(pos, radius, result, source)` and `Collapsed(pos, count)`). `DestructionService` is the internal voxel-arena class used by `FloorZone`. Files: `Materials`, `VoxelGrid`, `DestructionService`, `StructureGraph`, `FloorZone`, `DestructionManager` (`src/server/Destruction/`), `CentralArena` (`src/server/Map/`). Stage 3 details: `docs/STAGE3_PROTOTYPE.md`; map: `docs/MAP_BLUEPRINT.md`.
 
 ## 4. Behaviour implemented
 
