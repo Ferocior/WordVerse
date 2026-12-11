@@ -88,3 +88,10 @@ No destruction test has been run. `tests/Destruction/DestructionPrototypeTest.se
 - `Enum.Material` names used in `Materials.robloxMaterial` exist as written.
 - 1,340-Part floor and 64-debris cap are acceptable on target mobile devices (arithmetic, not measured).
 - One match per server is sufficient for Phase 1–2 (D2).
+
+### T-003 — Stage 3 prototype, manual play test (AI 3 / user)
+- Date: 2026-12-11 · Environment: **Studio-PC**, single player (Play), scripts installed via command-bar installer · Commit `f1ff92f`
+- Steps: Play; click/right-click blasts on floor ring, pillar, statue, bridge; reset with R.
+- Reported by user: "works well"; no Output errors. First run also showed the (then enabled) demo loop crumbling the arena automatically. User then reported large blocks (bridge anchor / end tower) produced only tiny fragments → fixed in `f1ff92f` (size-scaled chunks); user re-tested: "all good".
+- **Not recorded** (do not claim): PASS/FAIL line counts, `MEASURED` numbers (Part count, explode/reset ms, Heartbeat, memory), multiplayer replication with 2+ clients or late joiner, old `DestructionPrototypeTest` regression, mobile.
+- Status: **Partially Passed (manual, single-player, Studio-PC)**. Automated results and measurements still owed.
