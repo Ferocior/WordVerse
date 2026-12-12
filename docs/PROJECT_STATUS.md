@@ -95,3 +95,10 @@ User reviews `docs/ARCHITECTURE.md` v1.1 (§12: A1–A4, D1, D2). Then run the e
 - Master map blueprint v1.0: **Approved** (A1–A4, 2026-12-06). See `docs/MAP_BLUEPRINT.md`.
 - Stage 3 prototype (StructureGraph, FloorZone, DestructionManager, test script): **Implemented, UNTESTED**. See `docs/STAGE3_PROTOTYPE.md`.
 - Full map geometry: **Not Started**.
+
+## AI 2 — Combat (updated 2026-12-08)
+- Repository audit: Done (no combat code existed at audit time).
+- Combat blueprint v0.2 (`docs/COMBAT_DESIGN.md`, `POWER_DESIGN.md`, `COMBAT_BALANCE.md`, `COMBAT_INTEGRATION.md`), aligned to ARCHITECTURE v1.1: **Proposed**, awaiting review. Docs only; nothing implemented or tested.
+- Accepted by AI 1: optional trailing `meta` on `ApplyDamage` and `info` on `PlayerEliminated`; AI 2 ownership of `AbilityConfig`, `PowerRegistry`, `LoadoutService`, `src/server/Combat/**`.
+- Pending user: CD2 (ultimate gating; default is a plain 75 s cooldown), CD1 (Gravity/Singularity overlap).
+- Prototype M0 (headless pure-logic modules): approved to start, **Not Started**. M1–M6: Blocked on A1–A4, `Net`/`Events`/`GameConfig`, AI 3 collapse source/position, PC Studio access.
