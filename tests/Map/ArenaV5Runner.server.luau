@@ -2,7 +2,7 @@
 	ArenaV5Runner.server.luau  (AI 3 — TEST/VIEW ONLY)
 	Builds the Celestial Colosseum (ArenaBuilder = user's v4 recoloured) with the craterable floor, and enables the
 	click-to-blast test controls (use with Stage3TestClient: left click small, right click big, R reset).
-	At this step only the FLOOR (r 20-85) is destructible; everything else is static until StructureConverter lands.
+	Floor (r 20-85) is voxel-destructible; everything else except the ground is converted by StructureConverter.
 	STATUS: UNTESTED.
 ]]
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -21,7 +21,17 @@ if not info.floor then
 end
 print(`MEASURED floor tile cells: {info.floorInfo.tileCells}, floor Parts: {info.floorInfo.parts}`)
 
+local StructureGraph = require(Destruction:WaitForChild("StructureGraph"))
+local StructureConverter = require(Destruction:WaitForChild("StructureConverter"))
+
 local manager = DestructionManager.new({ floor = info.floor })
+local graph = StructureGraph.new({ arena = info.floor, parent = workspace, name = "ArenaStructures" })
+local t0 = os.clock()
+local cs = StructureConverter.convert(info.arena, graph)
+print(`MEASURED convert: {string.format("%.2f", os.clock() - t0)}s components={cs.components} static={cs.static} decor={cs.decorAttached} waterfalls={cs.waterfalls} supportsBelow={cs.supportsBelow} weak={cs.supportsWeak} orphans={cs.orphans}`)
+local falling = graph:finalize()
+print(`MEASURED components that would fall at start (should be 0): {#falling}`)
+manager:addGraph(graph)
 for _, pad in info.pads do
 	manager:addProtectedSphere(pad.Position, pad:GetAttribute("ProtectionRadius") or 14)
 end
