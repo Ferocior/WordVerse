@@ -162,10 +162,11 @@ Use:
 - Blocking other AIs: AI 2, 4, 5 may commit designs/stubs against ARCHITECTURE §4 but must not treat any interface as Confirmed yet.
 - Stage 4 Central arena (static): Implemented (src/server/Map/CentralArena.luau), UNTESTED. Stage 3 manual single-player test: partial pass (TESTING_LOG T-003).
 
-## AI 2 — Status (2026-12-08)
+## AI 2 — Status (2026-12-12)
 - Phase 1 audit: Implemented (`docs/COMBAT_DESIGN.md` §0).
 - Phases 2–4 blueprint, balance, integration: Implemented as docs only (`COMBAT_DESIGN`, `POWER_DESIGN`, `COMBAT_BALANCE`, `COMBAT_INTEGRATION`), aligned to ARCHITECTURE v1.1. Proposed, awaiting review. Untested.
 - R2 answered in `docs/COMBAT_INTEGRATION.md` §2.2: collapse events need `source` (and position/footprint); confirm whether one explode can break a 240 HP marble component; measure `explode` time; `detachSphere` optional for Singularity. Awaiting AI 3.
 - Requests to AI 1 (COMBAT_INTEGRATION §1): optional `seq` on cast remotes; optional `info` on `PlayerEliminated` / `meta` on `ApplyDamage`; `GameConfig` entries for env budget and caps; Studio Lite API checks.
 - Pending user: CD2 (ultimate gating; default plain 75 s cooldown), CD1 (Gravity/Singularity overlap), spawn-protection length (proposed 3 s).
-- Prototype M0 (headless pure-logic modules): Not Started (approved by AI 1). M1–M6: Blocked on A1–A4, `Net`/`Events`/`GameConfig`, AI 3 collapse source, PC Studio access.
+- M0 pure-logic modules: **Implemented, UNTESTED** (commit b41b222): `src/server/Combat/Logic/{Falloff,Cooldowns,StatusRules,DamageModel}.luau`, `tests/Combat/CombatLogicTest.luau`. Written without a Luau runtime; never run, not even headless. Next: someone with a Luau CLI runs `luau tests/Combat/CombatLogicTest.luau` and logs it in TESTING_LOG as Headless.
+- M1–M6: Blocked on A1–A4, `Net`/`Events`/`GameConfig`, AI 3 collapse source, PC Studio access.
