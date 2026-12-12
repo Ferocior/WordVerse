@@ -158,6 +158,7 @@ end
 
 -- Invisible tall wall (keeps players inside, even when they jump or dash)
 local function addBarrier(cframe, size)
+	do return end -- invisible walls removed on purpose: players may fall off the edges (void = damage/death via game rules)
 	local part = Instance.new("Part")
 	part.Name = "Barrier"
 	part.Size = size
