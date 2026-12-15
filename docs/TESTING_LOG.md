@@ -81,6 +81,18 @@ No destruction test has been run. `tests/Destruction/DestructionPrototypeTest.se
 - Expected: all pass. Actual: 19 passed, 0 failed.
 - Status: **Passed (headless)**. Not Verified in Studio. Part 2 (arena integration) and all Stage 3 tests were NOT run.
 
+### T-004 — AI 2 M0 combat logic checks, headless (run by AI 1)
+- Date: 2026-12-15 · Developer: AI 1 · Environment: **Headless** (Luau CLI, unmodified `tests/Combat/CombatLogicTest.server.luau`, repo `0d8fd71`)
+- Steps: `luau tests/Combat/CombatLogicTest.server.luau` from the repo root.
+- Expected: all checks pass. Actual: **passed=88 failed=0**. Output notes ideal Hellfire TTK ≈5.4 s (docs say ≈5.2); AI 2 to reconcile (TASK_BOARD R7). Analyzer: no findings beyond Roblox-type noise on the four Logic modules.
+- Status: **Passed (headless).** Not Verified in Studio; covers only the four Instance-free modules.
+
+### T-005 — Rojo project build (run by AI 1)
+- Date: 2026-12-15 · Environment: **Static/tool** (Rojo 7.7.1 `build`, Linux) · repo `0d8fd71` + new `default.project.json`
+- Result: builds without errors; resulting tree: `ReplicatedStorage/Shared`, `ServerScriptService/Server/{Combat/Logic,Destruction,Map}`, `ServerScriptService/Tests/{Combat,Destruction,Map}`, `StarterPlayer/StarterPlayerScripts/Client`. README files are not synced.
+- Findings: breaks AI 3's hard-coded paths (ArenaBuilder falls back to a static disc), duplicate `CombatLogicTest` Script+ModuleScript, `Stage3TestClient` LocalScript lands under ServerScriptService (TASK_BOARD R4–R6).
+- Status: **Passed (structure only).** Not loaded in Studio; behaviour under `rojo serve` is **untested**.
+
 ### Not yet run anywhere (UNTESTED)
 `DestructionPrototypeTest` Part 2; `Stage3PrototypeTest` (floor build, explosions, support outcomes, multiplayer replication, reset, performance); all Combat/Words/Match systems (do not exist yet).
 

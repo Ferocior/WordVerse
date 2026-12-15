@@ -3,10 +3,9 @@
 ## Current Phase
 Phase 1 — Playable Prototype
 
-## Decisions awaiting the user (block downstream work)
-- **A1–A4** Repo→Studio mapping, sync method (manual vs Rojo), service lifecycle, interface contracts (ARCHITECTURE §12). Nothing is "Confirmed" until approved.
-- **D1** What a word selection grants (match-only slot / permanent Lexicon only / both). Default in ARCHITECTURE §12. Blocks AI 4 schema and AI 5 selection UI.
-- **D2** Match instancing (single place now, reserved servers in Phase 3).
+## Decisions
+Approved by the user 2026-12-15 and recorded in ARCHITECTURE §12: **A1–A4** (mapping, Rojo, lifecycle, contracts), **D1** (a selection grants a power for the current match only; resets each match), **D2** (one match per server). Interfaces are Confirmed.
+Still open: empty slots vs a selection at match start (AI 4/AI 5 propose); CD1 and CD2 from AI 2 (user); spawn-protection length (provisional 3 s).
 - Confirm whether AI 2/4/5 hold work not yet in GitHub.
 
 ## AI 1 — Lead Developer and Architect
@@ -115,11 +114,17 @@ Next: commit design + interface stub; mobile UI layout. Status: Not Started.
 | # | From → To | Request | Status |
 |---|---|---|---|
 | R1 | AI 1 → AI 3 | Manager-level `Exploded`/`Collapsed` signals; doc updates | Implemented (untested), 2026-12-11 |
-| R2 | AI 1 → AI 2 | Confirm needed destruction hooks (collapse damage, Singularity pull) | Open |
-| R3 | AI 1 → User | Decide A1–A4, D1, D2; confirm unpushed AI 2/4/5 work | Open |
+| R2 | AI 1 → AI 2 | Confirm needed destruction hooks (collapse damage, Singularity pull) | Answered in COMBAT_INTEGRATION §2.2; waiting on AI 3 |
+| R3 | AI 1 → User | Decide A1–A4, D1, D2 | **Done 2026-12-15** (ARCHITECTURE §12) |
+| R4 | AI 1 → AI 3 | **Blocking under Rojo.** Fix hard-coded `ServerScriptService.Destruction` / `.Map` / `.PrototypeStructures` lookups: `src/server/Map/ArenaBuilder.luau:636` (silently falls back to a static disc and loses the craterable floor), `tests/Destruction/DestructionPrototypeTest.server.luau:20`, `Stage3PrototypeTest.server.luau:28,33,74`, `PrototypeStructures.luau:11`, `tests/Map/ArenaV5Runner.server.luau:12,14`. Use sibling paths (`script.Parent`) or the approved layout `ServerScriptService.Server.*`. AI 1 did not edit these files. | Open |
+| R5 | AI 1 → AI 2 | Both `tests/Combat/CombatLogicTest.luau` (ModuleScript) and `CombatLogicTest.server.luau` (Script) exist and Rojo creates both under the same name. Remove the plain `.luau` duplicate (the `.server` file is the headless and Studio entry point). | Open |
+| R6 | AI 1 → AI 2/AI 3 | Under Rojo every `*.server.luau` test runs on each Play (Destruction, Stage 3, ArenaV5Runner, CombatLogic) and several build/reset the same arena. Owners decide how tests are started (e.g. disable by default, or a single test runner). `Stage3TestClient.client.luau` becomes a LocalScript under `ServerScriptService/Tests` and never runs; it must be placed under `src/client` (or similar). | Open |
+| R7 | AI 1 → AI 2 | Reconcile doc/test mismatches reported by the headless run: ideal Hellfire TTK computes ≈5.4 s (docs ≈5.2); Eruption floor-tile radius ≈11.4 (docs ≈12). | Open |
+| R8 | AI 2 → AI 1 | The seven requests in COMBAT_INTEGRATION §1 | **Answered**, ARCHITECTURE §16 |
+| R9 | AI 1 → AI 4/AI 5 | Propose: empty slots at match start vs scheduled selection; AI 4 confirm the permanent discovery record is unaffected by D1 | Open |
 
 ## Integration edits to another owner's files
-None.
+None. (`default.project.json` is a new AI 1 file.)
 
 ## Integration Rules
 
@@ -156,10 +161,11 @@ Use:
 
 ## AI 1 — Status (2026-12-07)
 - Repository audit: Implemented (`docs/AUDIT.md`).
-- Architecture v1.1 (merged v0.1 + audit): Proposed, awaiting user approval of §12.
-- Bootstrap (`Main.server.luau`), shared `Net`/`Types`/`GameConfig`, `Events`: Not Started (blocked on approval).
+- Architecture v1.2: A1–A4, D1, D2 approved by the user 2026-12-15 and recorded; interfaces Confirmed (ARCHITECTURE §12, §16).
+- `default.project.json` (Rojo): added; `rojo build` 7.7.1 succeeds and the tree matches ARCHITECTURE §2 (structure only, T-005). Not loaded in Studio. Breaks AI 3 hard-coded paths (R4).
+- Bootstrap (`Main.server.luau`), shared `Net`/`Types`/`GameConfig`, `Events`: Not Started (now unblocked; next task).
 - Studio Lite compatibility check: Not Started (PC Studio is primary).
-- Blocking other AIs: AI 2, 4, 5 may commit designs/stubs against ARCHITECTURE §4 but must not treat any interface as Confirmed yet.
+- Other AIs: interfaces are Confirmed; build against ARCHITECTURE §4–§7 and §16.
 - Stage 4 Central arena (static): Implemented (src/server/Map/CentralArena.luau), UNTESTED. Stage 3 manual single-player test: partial pass (TESTING_LOG T-003).
 
 ## AI 2 — Status (2026-12-12)

@@ -117,7 +117,9 @@ Cross-owner changes: (1) stop, (2) list affected files and the reason in TASK_BO
 - Connections: every `:Connect` is stored and disconnected on teardown; per-player state cleared on `PlayerRemoving` and match-scoped state on `MatchReset`.
 - Server authority: the client never supplies damage, hit results, time, other players' state, or unvalidated ids. All Remote handlers go through `Net.bind` validation + rate limits.
 - Performance: no per-frame loops over all players × all parts; prefer events; cap debris/effects; no unbounded loops; mobile budgets in ARCHITECTURE §8.
-- No new third-party libraries or sync tooling (e.g. Rojo) without AI 1 approval and user sign-off.
+- Sync is **Rojo** (`default.project.json`, approved). No other third-party libraries or sync tooling without AI 1 approval and user sign-off.
+- File suffixes decide the class under Rojo: `*.server.luau` Script, `*.client.luau` LocalScript, plain `*.luau` ModuleScript. Do not keep a ModuleScript and a Script with the same name in one folder. Every `*.server.luau` under `tests/` runs on every Play, so tests must not depend on or disturb each other; locate other systems via the `services` registry or sibling `script.Parent` paths, never `ServerScriptService.<Folder>` (the code lives under `ServerScriptService/Server`).
+- Adding `GameConfig` values: AI 1 owns the file; other AIs may add a clearly marked block of their own tunables after notifying AI 1 (no combat-, word- or match-private constants elsewhere).
 - Comments: file header (purpose, owner, dependencies, status line `Implemented / UNTESTED`), then only non-obvious logic.
 
 ## Integration Review Checklist (AI 1 applies before marking "Integrated")

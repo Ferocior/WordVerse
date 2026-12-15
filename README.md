@@ -23,6 +23,16 @@ Language: Luau
 Current development environment: Roblox Studio on PC (primary) + Studio Lite on Android (secondary)  
 Repository: GitHub
 
+## Studio Sync (Rojo, PC only)
+
+`default.project.json` maps the repo into Studio (see `docs/ARCHITECTURE.md` §2): `src/server` → `ServerScriptService/Server`, `src/shared` → `ReplicatedStorage/Shared`, `src/client` → `StarterPlayerScripts/Client`, `tests` → `ServerScriptService/Tests`.
+
+1. Install Rojo 7.x and its Studio plugin.
+2. In the repo root run `rojo serve`, then press Connect in the Studio Rojo plugin.
+3. Studio Lite cannot use Rojo; copy scripts by hand there.
+
+Status: the project file builds with `rojo build`; live sync in Studio is untested. Known path problems in AI 3's scripts are tracked in `docs/TASK_BOARD.md` (R4).
+
 ## Development Priorities
 
 1. Build a playable combat prototype.

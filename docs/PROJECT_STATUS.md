@@ -80,14 +80,16 @@ Use these statuses:
 Initial GitHub repository documentation.
 2026-12-07 (AI 1): repository audit and architecture v0.1 proposal. Docs only; no code changed or tested.
 2026-12-07 (AI 1): `docs/AUDIT.md`; architecture v1.1 merging v0.1 with the audit (reconciliation table in ARCHITECTURE §14); rules/ownership extended; TASK_BOARD and TESTING_LOG updated. Docs only; no source code changed or tested.
+2026-12-15 (AI 1): user approvals A1–A4 (Rojo), D1 (match-only), D2 (one match per server) recorded; ARCHITECTURE v1.2 with answers to AI 2's requests (§16); `default.project.json` added; headless run of AI 2's M0 tests (88/88) and Rojo build logged (T-004, T-005). No gameplay code changed.
 
 ## Next Task
-User reviews `docs/ARCHITECTURE.md` v1.1 (§12: A1–A4, D1, D2). Then run the existing destruction tests in PC Studio and log results in `docs/TESTING_LOG.md`.
+AI 1: write the Stage 5 foundation (`Types`, `GameConfig`, `Net`, `Events`, `Main`) and an API probe. AI 3: fix the Rojo path breaks (TASK_BOARD R4) and log measured numbers. AI 2: M1 once the foundation exists.
 
 ## AI 1 — Architecture / Integration (updated 2026-12-07)
 - Repository audit: Done. Only AI 3's destruction code exists (Implemented, UNTESTED); `src/shared` and `src/client` are empty.
-- Architecture v1.1 (merged v0.1 + audit): **Proposed**, not approved, no interfaces confirmed. Full audit in `docs/AUDIT.md`.
-- Bootstrap script, Net module, shared registries: Not Started.
+- Architecture v1.2: **Approved by the user 2026-12-15** (A1–A4, D1, D2); interfaces Confirmed. Full audit in `docs/AUDIT.md`.
+- Rojo project file `default.project.json`: Implemented; `rojo build` passes; not loaded in Studio; breaks AI 3's hard-coded paths (TASK_BOARD R4).
+- Bootstrap script, Net module, shared registries: Not Started (unblocked).
 - Studio Lite compatibility: Not Verified.
 
 ## AI 3 — Destruction / Celestial Colosseum (updated 2026-12-06)
