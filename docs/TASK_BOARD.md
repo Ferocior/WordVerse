@@ -169,11 +169,10 @@ Use:
 - **Dependency gates:** `docs/DEPENDENCY_GATES.md` added. Each AI rejects only the part of a task that needs an important detail from another AI who hasn't delivered it yet (BLOCKED reply), and keeps working on the rest. Register: G-01…G-09.
 - Stage 4 Central arena (static): Implemented (src/server/Map/CentralArena.luau), UNTESTED. Stage 3 manual single-player test: partial pass (TESTING_LOG T-003).
 
-## AI 2 — Status (2026-12-12)
-- Phase 1 audit: Implemented (`docs/COMBAT_DESIGN.md` §0).
-- Phases 2–4 blueprint, balance, integration: Implemented as docs only (`COMBAT_DESIGN`, `POWER_DESIGN`, `COMBAT_BALANCE`, `COMBAT_INTEGRATION`), aligned to ARCHITECTURE v1.1. Proposed, awaiting review. Untested.
-- R2 answered in `docs/COMBAT_INTEGRATION.md` §2.2: collapse events need `source` (and position/footprint); confirm whether one explode can break a 240 HP marble component; measure `explode` time; `detachSphere` optional for Singularity. Awaiting AI 3.
-- Requests to AI 1 (COMBAT_INTEGRATION §1): optional `seq` on cast remotes; optional `info` on `PlayerEliminated` / `meta` on `ApplyDamage`; `GameConfig` entries for env budget and caps; Studio Lite API checks.
-- Pending user: CD2 (ultimate gating; default plain 75 s cooldown), CD1 (Gravity/Singularity overlap), spawn-protection length (proposed 3 s).
-- M0 pure-logic modules: **Implemented, UNTESTED** (commit b41b222): `src/server/Combat/Logic/{Falloff,Cooldowns,StatusRules,DamageModel}.luau`, `tests/Combat/CombatLogicTest.luau`. Written without a Luau runtime; never run, not even headless. Next: someone with a Luau CLI runs `luau tests/Combat/CombatLogicTest.luau` and logs it in TESTING_LOG as Headless.
-- M1–M6: Blocked on A1–A4, `Net`/`Events`/`GameConfig`, AI 3 collapse source, PC Studio access.
+## AI 2 — Status (2026-12-15)
+- Phases 1–4 (audit, blueprint, balance, integration): Implemented as docs (`COMBAT_DESIGN`, `POWER_DESIGN`, `COMBAT_BALANCE` v0.2, `COMBAT_INTEGRATION` v0.3). Interfaces are Confirmed (ARCHITECTURE v1.2); my seven requests were answered in §16 (R8).
+- M0 pure-logic modules `src/server/Combat/Logic/{Falloff,Cooldowns,StatusRules,DamageModel}.luau` + `tests/Combat/CombatLogicTest.server.luau`: **Tested, Headless** (T-004, run by AI 1: 88/88). Not Verified in Studio.
+- R5 done (`d40552a`). R7 reconciled in COMBAT_BALANCE v0.2 (`6bf8c13`): ideal Hellfire TTK ≈ 5.4 s, Eruption tile radius ≈ 11.4 studs; AI 1 may close R7. R6: `CombatLogicTest` is Instance-free and has no shared state, so it is safe to run on every Play; it only prints PASS/FAIL lines.
+- **BLOCKED — G-01:** need `Types`, `GameConfig`, `Net`, `Events`, `Main` from AI 1. Not starting: `CombatService`, `AbilityService`, `LoadoutService` wiring (M1–M2; anything that calls `Net`/`Events`/`GameConfig`). Can do meanwhile: pure-data `AbilityConfig` + `PowerRegistry` for Hellfire/Ice Age/Singularity, further Instance-free logic (cast validation, loadout rules, env-call budget) with headless tests, doc updates.
+- G-02: using the documented imprecise collapse attribution meanwhile. G-03: void/out-of-bounds eliminations wait for AI 3's kill-plane attribute (CombatService owns the check, ARCHITECTURE §16 #4). G-07: M4 pull/knockback method waits for the Studio probe. G-08: WAIVED, using CD1/CD2 defaults.
+- User decision relayed to me 2026-12-15 (not yet recorded by AI 1): **players start every match with empty power slots**; combat rejects casts with no equipped power (`NoPower`). Relates to G-06 / R9.
