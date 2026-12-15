@@ -220,10 +220,11 @@ No cycles at require time (lazy lookup through the `services` registry). Destruc
 | A4 | Interface contracts §4–§7. | User, 2026-12-15 | Contracts Confirmed; changes follow §13. |
 | D1 | A word selection grants a power **for the current match only** (match-available slot; resets each match). | User, 2026-12-15 ("match-only slot, resets each match, one match only") | `LoadoutService` and the match-available set are match-scoped and cleared on `MatchReset`; the Profile does not store a loadout (§4.4). **AI 1 reading, to be corrected if wrong:** the permanent *discovery* record (GAME_DESIGN §2, §4: permanent word collection) is unaffected — D1 governs only what a selection grants for combat. |
 | D2 | One match per server. | User, 2026-12-15 | One arena instance and one `DestructionManager` per server (§4.5). |
+| D3 | **Players start every match with empty power slots**; the first power comes from the first word selection. | User, 2026-12-15 (confirmed in chat) | `LoadoutService` starts empty at match start and after `MatchReset`; combat rejects abilities with `NoPower` until a power is equipped. When the first selection happens is AI 5's to propose (see open items). |
 Confirmed interfaces: §4–§7 as written, plus the additions in §16.
 
 Still open (not decided by the user or AI 1 here):
-- **Empty slots at match start vs a selection scheduled at match start** — AI 4/AI 5 to propose; combat rejects abilities with no equipped power (`NoPower`) either way.
+- **Timing of the first word selection** — D3 means players have no power until they make a selection, and GAME_DESIGN has selections every ~60–90 s. AI 5 proposes the first-selection timing (e.g. shortly after match start) and the user approves; AI 1 flags the risk of a long defenceless opening.
 - **AI 2's design questions CD1** (Gravity/Singularity overlap) and **CD2** (ultimate gating) — user decisions; they change approved design.
 - **Spawn-protection length** — provisional 3 s in `GameConfig` until AI 5/user confirm.
 

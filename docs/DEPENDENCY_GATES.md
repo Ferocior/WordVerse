@@ -35,7 +35,6 @@ Build the artifact, meet the **Done check**, push to `main`, then set the gate t
 | G-03 | AI 2: out-of-bounds / void eliminations | Kill-plane location: an attribute (name + height) on the arena folder; the map has no edge barriers | AI 3 | `ArenaBuilder` sets the attribute; name and value documented in `docs/MAP_BLUEPRINT.md` | WAITING |
 | G-04 | AI 5: `MatchService.respawn` placement | Spawn-pad convention: folder name, per-pad attribute, positions | AI 3 | `ArenaBuilder` creates the pads (attribute `SpawnPad = true`, folder `SpawnPads`); documented | WAITING |
 | G-05 | AI 2, AI 3, AI 5: running the arena or any Destruction/Map test under Rojo | Hard-coded `ServerScriptService.Destruction/Map/PrototypeStructures` lookups fixed (TASK_BOARD R4); `ArenaBuilder` otherwise loses the craterable floor | AI 3 | No `ServerScriptService:(WaitFor\|Find)Child("Destruction"\|"Map"\|"PrototypeStructures")` left in `src/` or `tests/`; a Studio-PC run logged in TESTING_LOG | WAITING |
-| G-06 | AI 5: scheduling selections at match start | Decision: do players start a match with empty slots, or is a selection scheduled at match start? (combat is unaffected) | AI 4 + AI 5 propose; User approves | Decision recorded in ARCHITECTURE §12 | WAITING |
 | G-07 | AI 2: choosing the pull/knockback method (M4) | Studio results for `SetNetworkOwner`, `LinearVelocity`, `Spherecast`, `GetPartBoundsInRadius` on characters (PC first, then Lite) | User (runs in Studio) with the API probe from AI 1 | TESTING_LOG entry with the results; probe script `tests/Platform/ApiProbe.server.luau` on `main` | WAITING (probe not yet written) |
 | G-08 | AI 2: finalizing Gravity/Singularity and ultimate gating in `AbilityConfig` | User decisions CD1 and CD2 | User | Decision recorded in ARCHITECTURE §12 | WAIVED (AI 1, 2026-12-15): use AI 2's defaults in COMBAT_DESIGN §17: CD1 prototype only Hellfire / Ice Age / Singularity, resolve overlaps later; CD2 plain 75 s per-ability cooldown, no shared meter. Rework if the user decides otherwise |
 | G-09 | AI 1: Stage 5 end-to-end slice (type a word → equip → ability → `explode` → match reset) | Real services to wire: `CombatService`+`AbilityService`+`LoadoutService` (M1–M2), `WordRegistry.resolve`+`WordService.submitSelection`, a minimal `MatchService` | AI 2, AI 4, AI 5 | Those modules on `main` with their own headless/Studio test entries; `G-01`, `G-05` READY | WAITING |
@@ -43,7 +42,9 @@ Build the artifact, meet the **Done check**, push to `main`, then set the gate t
 Not gates (do not block on these): anything covered by Confirmed contracts, including `MatchService.isInProgress/respawn/clearSpawnProtection`, `LoadoutService`, `WordRegistry.resolve`, `PowerRegistry.get`, `DestructionManager:explode`/`reset`; the Roblox-API notes in COMBAT_DESIGN §16; balance numbers.
 
 ## 6. Closed gates
-None yet.
+| ID | What | Closed by | Date |
+|---|---|---|---|
+| G-06 | Empty slots vs selection at match start | Decision D3 recorded in ARCHITECTURE §12 (user-approved) | 2026-12-15 — READY |
 
 ## 7. Checklist before you start any task
 - [ ] Read this file and TASK_BOARD.

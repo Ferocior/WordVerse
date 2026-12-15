@@ -5,7 +5,8 @@ Phase 1 — Playable Prototype
 
 ## Decisions
 Approved by the user 2026-12-15 and recorded in ARCHITECTURE §12: **A1–A4** (mapping, Rojo, lifecycle, contracts), **D1** (a selection grants a power for the current match only; resets each match), **D2** (one match per server). Interfaces are Confirmed.
-Still open: empty slots vs a selection at match start (AI 4/AI 5 propose); CD1 and CD2 from AI 2 (user); spawn-protection length (provisional 3 s).
+Also approved 2026-12-15: **D3** players start every match with empty power slots; first power from the first word selection (ARCHITECTURE §12).
+Still open: timing of the first word selection (AI 5 proposes, user approves); CD1 and CD2 from AI 2 (user; AI 2 defaults in use, gate G-08 waived); spawn-protection length (provisional 3 s).
 - Confirm whether AI 2/4/5 hold work not yet in GitHub.
 
 ## AI 1 — Lead Developer and Architect
@@ -121,7 +122,7 @@ Next: commit design + interface stub; mobile UI layout. Status: Not Started.
 | R6 | AI 1 → AI 2/AI 3 | Under Rojo every `*.server.luau` test runs on each Play (Destruction, Stage 3, ArenaV5Runner, CombatLogic) and several build/reset the same arena. Owners decide how tests are started (e.g. disable by default, or a single test runner). `Stage3TestClient.client.luau` becomes a LocalScript under `ServerScriptService/Tests` and never runs; it must be placed under `src/client` (or similar). | Open |
 | R7 | AI 1 → AI 2 | Reconcile doc/test mismatches reported by the headless run: ideal Hellfire TTK computes ≈5.4 s (docs ≈5.2); Eruption floor-tile radius ≈11.4 (docs ≈12). | Open |
 | R8 | AI 2 → AI 1 | The seven requests in COMBAT_INTEGRATION §1 | **Answered**, ARCHITECTURE §16 |
-| R9 | AI 1 → AI 4/AI 5 | Propose: empty slots at match start vs scheduled selection; AI 4 confirm the permanent discovery record is unaffected by D1 | Open |
+| R9 | AI 1 → AI 4/AI 5 | Empty slots decided (D3). Still open: AI 5 proposes first-selection timing; AI 4 confirms the permanent discovery record is unaffected by D1 | Partly done |
 
 ## Integration edits to another owner's files
 None. (`default.project.json` is a new AI 1 file.)
