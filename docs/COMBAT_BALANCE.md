@@ -1,7 +1,9 @@
 # WORDVERSE — COMBAT BALANCE (AI 2)
 
-Version 0.1 — 2026-12-08. Status: **PROPOSED. Every number below is an initial tuning guess. None has been tested.**
+Version 0.2 — 2026-12-15. Status: **PROPOSED. Every number below is an initial tuning guess. Only the arithmetic has been checked (headless run T-004: 88/88 pass); no number has been tested in play.**
 Numbers live in `src/shared/AbilityConfig.luau` / `GameConfig` once approved; this document explains *why*.
+
+Change log: v0.2 reconciles two figures flagged by the headless run (TASK_BOARD R7): ideal Hellfire time-to-kill is ≈ 5.4 s (was 5.2) and the Eruption floor-tile radius is ≈ 11.4 studs (was ≈ 12). It also states the one-hit rule for marble components precisely.
 
 ## 1. Global constants
 
@@ -15,7 +17,7 @@ Numbers live in `src/shared/AbilityConfig.luau` / `GameConfig` once approved; th
 | Hard CC cap | 1.5 s per effect | Prevents lock-out frustration. |
 | Steadfast (post-CC immunity) | 2 s | Prevents chained hard CC. |
 | Frostbite (post-Freeze immunity) | 5 s | Freeze needs setup; repeating it is not allowed. |
-| Spawn protection | 3 s (AI 5 owns) | Ends on attack. |
+| Spawn protection | 3 s (AI 5 owns; provisional in `GameConfig`) | Ends on attack. |
 | Kill credit window / assist window | 6 s / 8 s | Covers hit-and-run; assist needs ≥ 25 dmg or a hard CC. |
 | Ultimate meter (OPTIONAL, only if CD2 approved; default is a 75 s cooldown) | passive 0.8/s, +0.35 per damage dealt, +0.2 per damage taken, cost 100, halved on death | ≈ one ultimate per 75 s of active play (≈ 4–5 per match), same cadence as word selection. |
 | Intent rate limit | 8/s, burst 4 | Above any legitimate input rate (shortest cooldown 1.0 s). |
@@ -50,7 +52,7 @@ Target **sustained DEP/s**: offence-role power ≈ 20, control-role ≈ 14, posi
 
 Burn: 3 dmg/s per stack, 4 s, max 3 stacks, duration refreshes.
 
-Why: Scorch Wave is the baseline damage tool: 16/1.4 ≈ 11.4 dps plus Burn. Over 5 s of perfect hits it deals ≈ 64 direct + ≈ 32 Burn ≈ 96, so ideal TTK ≈ 5.2 s. Its cost is a 16-stud range and a visible cone, so hit rate is lower than a ranged power's. Pot costs 10 s because a 5 s zone with ≈ 8 dps (plus Burn) is strong denial. The pot's env call is intentionally weak (marble is Fire-resistant and this call is cosmetic). Eruption's env power 240: marble floor tiles (HP 80) are destroyed out to ≈ 12 studs from the centre; a marble component (HP 240) survives a single hit, so a pillar needs two (F3). To be reviewed with AI 3.
+Why: Scorch Wave is the baseline damage tool: 16/1.4 ≈ 11.4 dps plus Burn. Over 5 s of perfect hits (casts at 0, 1.4, 2.8, 4.2 s) it deals 64 direct + 32.4 Burn = 96.4 (verified arithmetic, T-004), so the target has ≈ 3.6 HP left at 5 s and Burn alone (9 dps) finishes it by ≈ 5.4 s: ideal TTK ≈ 5.4 s. Its cost is a 16-stud range and a visible cone, so hit rate is lower than a ranged power's. Pot costs 10 s because a 5 s zone with ≈ 8 dps (plus Burn) is strong denial. The pot's env call is intentionally weak (marble is Fire-resistant and this call is cosmetic). Eruption's env power 240: marble floor tiles (HP 80) are destroyed out to 14 × √(1 − 80/240) ≈ 11.4 studs from the centre. A marble component (HP 240) takes 240 × (1 − (d/14)²) where d is the distance from the blast centre to the component's bounding box: it dies in one hit only if the centre lies inside the box (d = 0), otherwise it survives and a pillar section normally needs two hits (F3). To be reviewed with AI 3.
 
 ### 3.2 Ice Age
 
@@ -74,13 +76,13 @@ Why: Frost Shard at cooldown 1.0 s can keep at most 3 stacks alive (3 s timers),
 | Warp Step | 0 | none | 8 s | 0 | blink ≤ 24 | instant | none |
 | Singularity | 9/s + 45 implosion (≤ 8 studs) | Pull 28 studs/s (cap) | 75 s (or meter 100, CD2) | 1.8 s telegraph | point ≤ 55; r = 22 | 3.5 s | Gravity r10 power 250 at implosion |
 
-Why: Collapse 14/2.0 = 7 dps with 0.6 s of displacement; Event Horizon adds ≈ 1.75 dps sustained (7 dps × 3.5 s / 14 s) → ≈ 8.75 dps total, ideal TTK ≈ 11.4 s alone. The power's budget is spent on displacement DEP (a 10-stud pull ≈ 8 DEP per 2 s ≈ 4 DEP/s). Ultimate telegraph 1.8 × 16 = 28.8 ≥ 22 + 4 = 26, so it satisfies the escape rule. Implosion env: Gravity power 250 r10 — marble tiles destroyed out to ≈ 8 studs; component HP 240 survives a single hit.
+Why: Collapse 14/2.0 = 7 dps with 0.6 s of displacement; Event Horizon adds ≈ 1.75 dps sustained (7 dps × 3.5 s / 14 s) → ≈ 8.75 dps total, ideal TTK ≈ 11.4 s alone. The power's budget is spent on displacement DEP (a 10-stud pull ≈ 8 DEP per 2 s ≈ 4 DEP/s). Ultimate telegraph 1.8 × 16 = 28.8 ≥ 22 + 4 = 26, so it satisfies the escape rule. Implosion env: Gravity power 250 r10 — marble tiles destroyed out to ≈ 8.2 studs; a marble component (HP 240) dies in one hit only if the implosion centre is inside its bounding box (same d = 0 rule as Eruption).
 
 ## 4. Derived targets (ideal = every hit lands, single target)
 
 | Power | Sustained dps | Ideal time-to-kill | Notes |
 |---|---|---|---|
-| Hellfire | ≈ 19 | ≈ 5.2 s | Needs close range; realistic TTK 10 s+. |
+| Hellfire | ≈ 19 | ≈ 5.4 s | Needs close range; realistic TTK 10 s+. |
 | Ice Age | ≈ 10 | ≈ 10 s | Plus setup potential for others. |
 | Singularity | ≈ 8.75 | ≈ 11.4 s | Value in displacement. |
 
@@ -110,7 +112,7 @@ Per match and per power: picks, time equipped, damage dealt/taken, eliminations,
 
 ## 8. Test plan (what must be measured before any number is trusted)
 
-1. Combat pure-logic unit tests (damage, cooldowns, status rules, falloff).
+1. Combat pure-logic unit tests (damage, cooldowns, status rules, falloff). **Done headless (T-004, 88/88); arithmetic only.**
 2. Single-player dummy tests: dps and TTK vs a 100 HP dummy with each power's rotation.
 3. Two-client tests: hit registration under added latency (Studio network simulator), pull/knockback behaviour, mobility validation false-positive rate.
 4. 8-player bot test: server frame time, event rate, entity counts.
