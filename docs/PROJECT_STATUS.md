@@ -27,14 +27,14 @@ Headless only (Luau CLI, not Roblox): `Materials` + `VoxelGrid` pure-logic check
 - AI 3: awaiting a PC Studio run of the destruction prototypes; map geometry next.
 - AI 2/4/5: commit design + interface stubs conforming to ARCHITECTURE §4 (see TASK_BOARD).
 
-## System Status (verified against repo code, 2026-12-07)
+## System Status (verified against repo code, 2026-12-15)
 | System | Owner | Status |
 |---|---|---|
-| Architecture, interfaces, ownership, standards | AI 1 | **Proposed** (docs); no interface Confirmed |
+| Architecture v1.2, interfaces, ownership, standards, dependency gates | AI 1 | **Approved by the user 2026-12-15**; interfaces Confirmed (ARCHITECTURE §12, §16) |
 | Shared `Types/GameConfig/Net`, `Events`, `Main` | AI 1 | Not Started |
-| Destruction code (Materials, VoxelGrid, DestructionService, StructureGraph, FloorZone, DestructionManager) | AI 3 | Implemented, UNTESTED in Roblox |
-| Celestial Colosseum geometry | AI 3 | Not Started (design approved) |
-| Combat / abilities / cooldowns / switching / 3 powers | AI 2 | Not Started (no code in repo) |
+| Destruction code (Materials, VoxelGrid, DestructionService, StructureGraph, FloorZone, DestructionManager, StructureConverter) | AI 3 | Implemented; Stage 3 manual single-player play test partially passed in Studio-PC (T-003); newer parts UNTESTED |
+| Map (`ArenaBuilder`, `CentralArena`) | AI 3 | Implemented, UNTESTED; full Colosseum not complete |
+| Combat | AI 2 | M0 pure-logic modules (`Combat/Logic`) implemented; 88/88 checks pass headless (T-004). Services, remotes, abilities, 3 powers: Not Started. Nothing run in Roblox |
 | Words / Lexicon / mastery / persistence | AI 4 | Not Started (no code in repo) |
 | UI / match / respawn / scoring / matchmaking | AI 5 | Not Started (no code in repo) |
 If AI 2/4/5 hold unpushed work, it is invisible to AI 1 and counts as nonexistent until committed.
