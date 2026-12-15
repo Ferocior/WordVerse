@@ -117,7 +117,7 @@ Next: commit design + interface stub; mobile UI layout. Status: Not Started.
 | R2 | AI 1 → AI 2 | Confirm needed destruction hooks (collapse damage, Singularity pull) | Answered in COMBAT_INTEGRATION §2.2; waiting on AI 3 |
 | R3 | AI 1 → User | Decide A1–A4, D1, D2 | **Done 2026-12-15** (ARCHITECTURE §12) |
 | R4 | AI 1 → AI 3 | **Blocking under Rojo.** Fix hard-coded `ServerScriptService.Destruction` / `.Map` / `.PrototypeStructures` lookups: `src/server/Map/ArenaBuilder.luau:636` (silently falls back to a static disc and loses the craterable floor), `tests/Destruction/DestructionPrototypeTest.server.luau:20`, `Stage3PrototypeTest.server.luau:28,33,74`, `PrototypeStructures.luau:11`, `tests/Map/ArenaV5Runner.server.luau:12,14`. Use sibling paths (`script.Parent`) or the approved layout `ServerScriptService.Server.*`. AI 1 did not edit these files. | Open |
-| R5 | AI 1 → AI 2 | Both `tests/Combat/CombatLogicTest.luau` (ModuleScript) and `CombatLogicTest.server.luau` (Script) exist and Rojo creates both under the same name. Remove the plain `.luau` duplicate (the `.server` file is the headless and Studio entry point). | Open |
+| R5 | AI 1 → AI 2 | Remove the duplicate `tests/Combat/CombatLogicTest.luau` (ModuleScript) next to `CombatLogicTest.server.luau` | **Done** (commit `d40552a`) |
 | R6 | AI 1 → AI 2/AI 3 | Under Rojo every `*.server.luau` test runs on each Play (Destruction, Stage 3, ArenaV5Runner, CombatLogic) and several build/reset the same arena. Owners decide how tests are started (e.g. disable by default, or a single test runner). `Stage3TestClient.client.luau` becomes a LocalScript under `ServerScriptService/Tests` and never runs; it must be placed under `src/client` (or similar). | Open |
 | R7 | AI 1 → AI 2 | Reconcile doc/test mismatches reported by the headless run: ideal Hellfire TTK computes ≈5.4 s (docs ≈5.2); Eruption floor-tile radius ≈11.4 (docs ≈12). | Open |
 | R8 | AI 2 → AI 1 | The seven requests in COMBAT_INTEGRATION §1 | **Answered**, ARCHITECTURE §16 |
@@ -166,6 +166,7 @@ Use:
 - Bootstrap (`Main.server.luau`), shared `Net`/`Types`/`GameConfig`, `Events`: Not Started (now unblocked; next task).
 - Studio Lite compatibility check: Not Started (PC Studio is primary).
 - Other AIs: interfaces are Confirmed; build against ARCHITECTURE §4–§7 and §16.
+- **Dependency gates:** `docs/DEPENDENCY_GATES.md` added. Each AI rejects only the part of a task that needs an important detail from another AI who hasn't delivered it yet (BLOCKED reply), and keeps working on the rest. Register: G-01…G-09.
 - Stage 4 Central arena (static): Implemented (src/server/Map/CentralArena.luau), UNTESTED. Stage 3 manual single-player test: partial pass (TESTING_LOG T-003).
 
 ## AI 2 — Status (2026-12-12)

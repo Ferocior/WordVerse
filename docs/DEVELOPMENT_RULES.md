@@ -119,6 +119,7 @@ Cross-owner changes: (1) stop, (2) list affected files and the reason in TASK_BO
 - Performance: no per-frame loops over all players × all parts; prefer events; cap debris/effects; no unbounded loops; mobile budgets in ARCHITECTURE §8.
 - Sync is **Rojo** (`default.project.json`, approved). No other third-party libraries or sync tooling without AI 1 approval and user sign-off.
 - File suffixes decide the class under Rojo: `*.server.luau` Script, `*.client.luau` LocalScript, plain `*.luau` ModuleScript. Do not keep a ModuleScript and a Script with the same name in one folder. Every `*.server.luau` under `tests/` runs on every Play, so tests must not depend on or disturb each other; locate other systems via the `services` registry or sibling `script.Parent` paths, never `ServerScriptService.<Folder>` (the code lives under `ServerScriptService/Server`).
+- **Dependency gates (`docs/DEPENDENCY_GATES.md`):** read it before every task. If the task needs an important detail from another AI that is not yet available (gate WAITING), reject only that part with the BLOCKED reply, mark it Blocked in TASK_BOARD, keep working on everything else, and never guess or fake the missing piece. Providers open a gate only when its Done check passes on `main`.
 - Adding `GameConfig` values: AI 1 owns the file; other AIs may add a clearly marked block of their own tunables after notifying AI 1 (no combat-, word- or match-private constants elsewhere).
 - Comments: file header (purpose, owner, dependencies, status line `Implemented / UNTESTED`), then only non-obvious logic.
 

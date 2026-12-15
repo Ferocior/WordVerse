@@ -228,6 +228,7 @@ Still open (not decided by the user or AI 1 here):
 - **Spawn-protection length** — provisional 3 s in `GameConfig` until AI 5/user confirm.
 
 ## 13. Change control
+Work that depends on another AI's undelivered output is governed by `DEPENDENCY_GATES.md`.
 Changing a contract in §4–§7 requires: AI 1 approval, an entry here, and notice in `TASK_BOARD.md` to every consuming AI. Implementations must follow the contract or request a change; do not diverge silently.
 
 ## 14. Reconciliation with the earlier v0.1 proposal
